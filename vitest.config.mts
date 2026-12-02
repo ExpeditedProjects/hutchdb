@@ -28,6 +28,8 @@ export default defineConfig({
           environment: 'node',
           include: ['src/**/*.integration.test.ts'],
           fileParallelism: false,
+          // In CI, fail instead of skipping every file when the DB URL is missing.
+          globalSetup: ['./vitest.integration-guard.ts'],
         },
       },
     ],

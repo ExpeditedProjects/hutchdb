@@ -60,4 +60,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npx tsc --noEmit
       - run: npm test
+      # The production build, then that build serving real MCP traffic. This is
+      # what lets a framework or toolchain major (next, react, the MCP SDK,
+      # typescript) merge on green: see AGENTS.md "Critical flows".
+      - run: npm run build:app
+      - name: Smoke the built app (next start + SMOKE_FULL)
+        env:
+          # A database of its own: the integration tests truncate hutch_test.
+          HUTCH_DATABASE_URL: postgresql://hutch:hutch@localhost:5432/hutch_smoke
+          HUTCH_API_KEY: ci-smoke-key
+          SMOKE_API_KEY: ci-smoke-key
+          SMOKE_BASE_URL: http://localhost:3000
+          SMOKE_FULL: "1"
+        run: |
+          node -e "const {Client}=require('pg');const c=new Client({connectionString:'postgresql://hutch:hutch@localhost:5432/hutch_test'});c.connect().then(()=>c.query('CREATE DATABASE hutch_smoke')).then(()=>c.end())"
+          # The migrator the Docker image runs on every start, on a fresh database.
+          node scripts/docker-migrate.js
+          npx next start -p 3000 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 1; done
+          fail() { echo "::error::$1"; cat next-start.log; exit 1; }
+          npm run smoke || fail "smoke failed against the built app"
+          # REST seed: 401 without the key, a JSON array with it.
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/collections)" = 401 ] || fail "GET /api/v1/collections without a key did not 401"
+          curl -sf -H "Authorization: Bearer $HUTCH_API_KEY" http://localhost:3000/api/v1/collections | grep -q '^\[' || fail "GET /api/v1/collections with the key did not return a list"
