@@ -1,0 +1,797 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`POST /api/mcp end to end (real SDK, tools and Postgres) > tools/list input schemas match the pinned snapshot 1`] = `
+{
+  "hutch_collection_stats": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_create_view": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "columns": {
+        "description": "Columns to display, in order (e.g. ["title", "url"])",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "config": {
+        "additionalProperties": {},
+        "description": "View-type-specific settings (e.g. {"dateField": "due_date"} for calendar, {"imageField": "cover"} for gallery)",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "filter": {
+        "additionalProperties": {},
+        "description": "JSONB containment filter applied by the view (e.g. {"status": "active"})",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "group_by": {
+        "description": "Field name to group by, e.g. "status". Kanban only: any other type returns an error. If omitted on kanban, the first visible select field is inferred.",
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+      },
+      "name": {
+        "description": "View name (defaults to the type label)",
+        "type": "string",
+      },
+      "published": {
+        "description": "Publish this view as a public read-only page (on Hutch Cloud) showing the collection's and the view's names and descriptions, who shared it (the publisher's account name, or the organization's name), the view's columns, and the records its filter matches. Needs columns: visible fields of the collection's saved schema, including the field the layout uses. Only the collection's owner can publish. Default false.",
+        "type": "boolean",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "sort": {
+        "description": "Sort field, prefix with - for descending (e.g. "-created_at")",
+        "type": "string",
+      },
+      "type": {
+        "default": "table",
+        "enum": [
+          "table",
+          "kanban",
+          "calendar",
+          "gallery",
+          "timeline",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_delete_collection": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags") to delete",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_delete_record": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "record_id": {
+        "description": "Record ID to delete",
+        "type": "number",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+      "record_id",
+    ],
+    "type": "object",
+  },
+  "hutch_delete_view": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "view": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647,
+            "type": "integer",
+          },
+          {
+            "minLength": 1,
+            "type": "string",
+          },
+        ],
+        "description": "The view's id or slug, as hutch_get_collection lists them",
+      },
+    },
+    "required": [
+      "slug",
+      "view",
+    ],
+    "type": "object",
+  },
+  "hutch_describe_collection": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "field_prefix": {
+        "description": "Only list fields whose name starts with this (case-sensitive), e.g. "voltage" for voltage_0, voltage_1, ...",
+        "type": "string",
+      },
+      "fields_offset": {
+        "description": "Skip this many fields (default 0): each call lists at most 60; pass the response's fields_next_offset for the next page.",
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_export_records": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "collection": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "fields": {
+        "description": "Top-level data keys to include (CSV data columns / JSON data keys). Omit for all fields.",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "filter": {
+        "additionalProperties": {},
+        "description": "Filter on record fields. Plain values are JSONB containment (exact) matches, e.g. {"status": "active"}. A field value that is an object whose keys all start with $ applies operators instead: $gt, $gte, $lt, $lte, $ne, $in, $nin, $exists, $contains, $size. $gt/$gte/$lt/$lte compare (number operands numerically, string operands — including ISO dates — lexicographically as text); $ne is not-equal (also matches records missing the field); $in/$nin take an array of values; $exists takes a boolean; $contains is a case-insensitive substring match on string fields. $size counts an array's elements or an object's keys (a map keyed by id): {"members": {"$size": {"$gt": 30}}} or {"tags": {"$size": 0}}; it takes a number or $gt/$gte/$lt/$lte/$ne, and never matches a scalar or missing field. On a field holding an array of scalars (e.g. tags), a plain value, $in, $gt/$gte/$lt/$lte and $contains match when some element matches ({"tags": "hiking"}, {"tags": {"$in": ["hiking", "snow"]}}); $ne/$nin match when no element does; an array value ({"tags": ["hiking", "snow"]}) needs every listed element. Combine conditions with $or / $and at the top of the filter, each taking an array of filters, nestable: {"$or": [{"status": "open"}, {"score": {"$gt": 10}}]}. A $or/$and branch selects records; with group_by over an array of objects it does not restrict which elements are aggregated (a plain array-path condition does). Any other top-level key starting with $ is an error. Field names always refer to the record's data: {"status": "open"} and group_by "status" match a status key inside the data, never the record's system status (active/pending/flagged/archived, set with hutch_set_record_status), which is returned as the top-level status of each record, is not filterable here (queries return records of every system status), and is counted per value in hutch_collection_stats by_status. Example: {"price": {"$gte": 10, "$lt": 100}, "status": {"$in": ["active", "pending"]}}",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "format": {
+        "description": "Output format. Default: json",
+        "enum": [
+          "json",
+          "csv",
+        ],
+        "type": "string",
+      },
+      "limit": {
+        "description": "Max records to export (default 1000, max 10000). Check the truncated flag in the response.",
+        "type": "number",
+      },
+      "search": {
+        "description": "Full-text search query applied before export",
+        "type": "string",
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "string",
+          },
+          {
+            "items": {
+              "type": "string",
+            },
+            "maxItems": 3,
+            "type": "array",
+          },
+        ],
+        "description": "Sort keys, each prefixed with - for descending: a top-level field, a dotted object path ("-totals.veterans.points"), id, created_at or updated_at; up to 3 as "-points,name" or an array. Unknown fields are an error.",
+      },
+    },
+    "required": [
+      "collection",
+    ],
+    "type": "object",
+  },
+  "hutch_get_collection": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "field_prefix": {
+        "description": "Only list fields whose name starts with this (case-sensitive), e.g. "voltage" for voltage_0, voltage_1, ...",
+        "type": "string",
+      },
+      "fields_offset": {
+        "description": "Skip this many fields (default 0): each call lists at most 60; pass the response's fields_next_offset for the next page.",
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_import_records": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "collection": {
+        "description": "Collection name or slug (created automatically if new)",
+        "type": "string",
+      },
+      "content": {
+        "description": "Raw CSV text (header row required) or a JSON array of objects. Max 10MB.",
+        "maxLength": 10485760,
+        "type": "string",
+      },
+      "format": {
+        "description": "Content format. Default: csv",
+        "enum": [
+          "csv",
+          "json",
+        ],
+        "type": "string",
+      },
+      "on_conflict": {
+        "description": "What to do when a record matches an existing unique key. Default: replace",
+        "enum": [
+          "replace",
+          "merge",
+          "skip",
+          "error",
+        ],
+        "type": "string",
+      },
+      "return": {
+        "description": ""summary" (default) returns counts only; "records" also echoes each stored record.",
+        "enum": [
+          "records",
+          "summary",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "collection",
+      "content",
+    ],
+    "type": "object",
+  },
+  "hutch_infer_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_list_collections": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "type": "object",
+  },
+  "hutch_query_records": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "aggregate": {
+        "additionalProperties": {},
+        "description": "Aggregation spec: an object mapping each result alias to "count" or to one {op: field}, op one of count/min/max/distinct/sum/avg/first. Example: {"rows": "count", "voters": {"count": "votes.bill_id"}, "points": {"sum": "votes.points.veterans"}, "name": {"first": "name"}} returns columns rows, voters, points and name for each group. "count" is the number of rows in the group (elements, when grouping over an array of objects); {"count": field} counts only those with a non-null value at field; first is one value from the group (the first non-null in storage order), for pass-through columns. sum/avg add numbers and count booleans as 1 (true) and 0 (false), so sum of a boolean is how many are true and avg the share; over a field whose values are only strings, arrays or objects they return an error naming the type (a warning when only some groups are affected). min/max use a group's numbers when it has any (compared numerically), else its booleans (false < true), else its text values (code-point order, which works for ISO dates): over mixed values the numbers win, so max of 5 and "99" is 5, and with group_by one alias can be a number in some groups and a string in others. sum/avg/min/max also take an expression: {"revenue": {"sum": {"$multiply": ["items.qty", "items.price"]}}} (per line item), $add, $subtract, $divide (by zero gives null), numbers and nested expressions up to 3 deep; {"$size": "members"} is an array's length or an object's key count ({"avg": {"$size": "members"}}). A row whose operands are not all numbers is skipped.",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "array_limit": {
+        "additionalProperties": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "description": "Records only: keep the first N elements of an array inside each returned record (after array_sort), keyed by the array's path, e.g. {"votes": 20}. Only the response is cut; filters still see every element.",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "array_sort": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
+            },
+          ],
+        },
+        "description": "Records only: order an array of objects inside each returned record, keyed by the array's path, with sort keys below each element (- for descending, up to 3 keys, missing/null last; numbers numerically, strings in code-point order). Example: {"answers": "-score,answer_id"}. Combine with array_limit for 'top 10 answers': {"array_sort": {"answers": "-score"}, "array_limit": {"answers": 10}}.",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "created_after": {
+        "description": "Filter records created after this ISO date (e.g. "2026-07-01" or "2026-07-01T12:00:00Z")",
+        "type": "string",
+      },
+      "created_before": {
+        "description": "Filter records created before this ISO date (e.g. "2026-07-18")",
+        "type": "string",
+      },
+      "fields": {
+        "description": "Projection: which keys of each record's data to return — top-level keys ("title") or dotted paths into objects ("totals.veterans") and arrays of objects. A path into an array of objects returns the array with each element reduced to the listed keys, and sibling paths combine: ["title", "answers.answer_id", "answers.score"] returns title and answers as [{answer_id, score}, ...]. A field no record has is an error. Also applied to the \`record\` embedded in per_record aggregates. System fields id/status/created_at/updated_at are always returned.",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "filter": {
+        "additionalProperties": {},
+        "description": "Filter on record fields. Plain values are JSONB containment (exact) matches, e.g. {"status": "active"}. A field value that is an object whose keys all start with $ applies operators instead: $gt, $gte, $lt, $lte, $ne, $in, $nin, $exists, $contains, $size. $gt/$gte/$lt/$lte compare (number operands numerically, string operands — including ISO dates — lexicographically as text); $ne is not-equal (also matches records missing the field); $in/$nin take an array of values; $exists takes a boolean; $contains is a case-insensitive substring match on string fields. $size counts an array's elements or an object's keys (a map keyed by id): {"members": {"$size": {"$gt": 30}}} or {"tags": {"$size": 0}}; it takes a number or $gt/$gte/$lt/$lte/$ne, and never matches a scalar or missing field. On a field holding an array of scalars (e.g. tags), a plain value, $in, $gt/$gte/$lt/$lte and $contains match when some element matches ({"tags": "hiking"}, {"tags": {"$in": ["hiking", "snow"]}}); $ne/$nin match when no element does; an array value ({"tags": ["hiking", "snow"]}) needs every listed element. Combine conditions with $or / $and at the top of the filter, each taking an array of filters, nestable: {"$or": [{"status": "open"}, {"score": {"$gt": 10}}]}. A $or/$and branch selects records; with group_by over an array of objects it does not restrict which elements are aggregated (a plain array-path condition does). Any other top-level key starting with $ is an error. Field names always refer to the record's data: {"status": "open"} and group_by "status" match a status key inside the data, never the record's system status (active/pending/flagged/archived, set with hutch_set_record_status), which is returned as the top-level status of each record, is not filterable here (queries return records of every system status), and is counted per value in hutch_collection_stats by_status. Example: {"price": {"$gte": 10, "$lt": 100}, "status": {"$in": ["active", "pending"]}}",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "group_by": {
+        "anyOf": [
+          {
+            "type": "string",
+          },
+          {
+            "items": {
+              "type": "string",
+            },
+            "maxItems": 5,
+            "type": "array",
+          },
+        ],
+        "description": "Field(s) to group by for aggregation: one key (e.g. "status") or up to 5 (e.g. ["votes.chamber", "votes.vote"]); dotted paths into objects or one array allowed. To carry a column without grouping by it, use aggregate {"name": {"first": "name"}}. A key that is null in every group (a typo, or a path through a map keyed by id) adds a \`warnings\` entry. Field names always refer to the record's data: {"status": "open"} and group_by "status" match a status key inside the data, never the record's system status (active/pending/flagged/archived, set with hutch_set_record_status), which is returned as the top-level status of each record, is not filterable here (queries return records of every system status), and is counted per value in hutch_collection_stats by_status.",
+      },
+      "limit": {
+        "description": "Max records (or groups, with group_by/aggregate) to return (default 50, max 1000). limit: 0 only counts: the response has total and no records — the number of matching records, or of groups for an aggregate.",
+        "type": "number",
+      },
+      "max_string_length": {
+        "description": "Cut string values longer than this many characters (default 2000) in returned records, ending them with "…[truncated: N more chars; pass max_string_length: 0 for full values]"; the response's truncated_strings counts them. 0 returns full values. hutch_export_records never truncates.",
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer",
+      },
+      "offset": {
+        "description": "Offset for pagination, for records and for aggregate groups alike: follow next_offset while has_more is true. A page whose JSON would exceed 200,000 characters returns fewer rows than limit, with page_note, has_more and next_offset set to continue.",
+        "type": "number",
+      },
+      "per_record": {
+        "description": "Aggregates over an array of objects only: true returns one row per record and group value (with parent_id and the record attached) instead of totals across records",
+        "type": "boolean",
+      },
+      "record": {
+        "description": "With per_record: false omits the embedded parent record from each row",
+        "type": "boolean",
+      },
+      "search": {
+        "description": "Full-text search query. Use for free-text across string fields.",
+        "type": "string",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "string",
+          },
+          {
+            "items": {
+              "type": "string",
+            },
+            "maxItems": 3,
+            "type": "array",
+          },
+        ],
+        "description": "Sort keys, each prefixed with - for descending: a field, a dotted object path ("-totals.veterans.points"), id, created_at, updated_at, or — with group_by/aggregate — an aggregate alias or group_by key ("-points"). created_at/updated_at are when the record was stored or last changed; to sort by a date in your data, name its field ("-ts"; ISO strings sort chronologically). Up to 3 keys as "-points,name" or ["-points", "name"]; later keys break ties. Index use is best effort with several keys. Unknown fields are an error.",
+      },
+      "time_bucket": {
+        "anyOf": [
+          {
+            "type": "string",
+          },
+          {
+            "properties": {
+              "field": {
+                "type": "string",
+              },
+              "unit": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "field",
+              "unit",
+            ],
+            "type": "object",
+          },
+        ],
+        "description": "Group rows into time buckets, returned as a time_bucket column. A unit ("day"; also second, minute, hour, week, month, quarter, year) buckets by created_at, when the record was stored. To bucket by a date in your data, pass {"field": "ts", "unit": "day"}: ISO date/datetime strings, in UTC (values without a zone are read as UTC), labelled "2026-09-22T00:00:00Z"; missing or non-date values form a null bucket. Combines with filter, group_by, aggregate and sort ("-time_bucket").",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_search": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "limit": {
+        "description": "Max results in total across all collections (default 10, max 50), most relevant first, then newest; results are grouped by collection and each record carries its collection slug",
+        "type": "number",
+      },
+      "max_string_length": {
+        "description": "Cut string values longer than this many characters (default 2000) in returned records, ending them with "…[truncated: N more chars; pass max_string_length: 0 for full values]"; the response's truncated_strings counts them. 0 returns full values. hutch_export_records never truncates.",
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer",
+      },
+      "search": {
+        "description": "What to search for — matches against all fields in all collections",
+        "type": "string",
+      },
+    },
+    "required": [
+      "search",
+    ],
+    "type": "object",
+  },
+  "hutch_set_record_status": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "record_id": {
+        "description": "Record ID",
+        "type": "number",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "status": {
+        "description": "New status",
+        "enum": [
+          "active",
+          "pending",
+          "flagged",
+          "archived",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+      "record_id",
+      "status",
+    ],
+    "type": "object",
+  },
+  "hutch_store_records": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "collection": {
+        "description": "Collection name (e.g. 'bookmarks', 'notes', 'research'). Created automatically if new.",
+        "type": "string",
+      },
+      "data": {
+        "additionalProperties": {},
+        "description": "Single record as a JSON object (e.g. {"title": "My note", "tags": ["work"]}). Use this OR records, not both.",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "on_conflict": {
+        "description": "What to do if a record with the same unique key exists. Default: replace",
+        "enum": [
+          "replace",
+          "merge",
+          "skip",
+          "error",
+        ],
+        "type": "string",
+      },
+      "records": {
+        "description": "Array of record objects for storing multiple items at once (e.g. [{"title": "A"}, {"title": "B"}])",
+        "items": {
+          "additionalProperties": {},
+          "propertyNames": {
+            "type": "string",
+          },
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "return": {
+        "description": ""records" (default) echoes each stored record; "summary" returns only counts and the summary line — use it for bulk loads.",
+        "enum": [
+          "records",
+          "summary",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "collection",
+    ],
+    "type": "object",
+  },
+  "hutch_transform_records": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "remove_fields": {
+        "description": "Top-level fields to remove from all records, named literally (e.g. ["legacy_id", "Old notes"]); not dotted paths",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "rename_fields": {
+        "additionalProperties": {
+          "type": "string",
+        },
+        "description": "Rename fields: {old_name: new_name} (e.g. {"status": "state"}). Names are top-level fields taken literally (spaces allowed), not dotted paths; a new name cannot be a dotted path ("a.b") or start with $",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "set_field": {
+        "description": "Set a field value, optionally on filtered records",
+        "properties": {
+          "field": {
+            "description": "Top-level field to set, named literally (spaces allowed); not a dotted path",
+            "type": "string",
+          },
+          "filter": {
+            "additionalProperties": {},
+            "description": "Only update records matching this filter, same syntax as hutch_query_records (e.g. {"status": "active"} or {"score": {"$gt": 10}})",
+            "propertyNames": {
+              "type": "string",
+            },
+            "type": "object",
+          },
+          "value": {
+            "description": "New value",
+          },
+        },
+        "required": [
+          "field",
+          "value",
+        ],
+        "type": "object",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_update_collection": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "description": {
+        "description": "Collection description",
+        "type": "string",
+      },
+      "name": {
+        "description": "New collection name",
+        "type": "string",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "unique_key": {
+        "description": "Fields that form the unique key for upsert (e.g. ["url"] or ["email", "date"])",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+    },
+    "required": [
+      "slug",
+    ],
+    "type": "object",
+  },
+  "hutch_update_record": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "data": {
+        "additionalProperties": {},
+        "description": "New data for the record (replaces existing data)",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "record_id": {
+        "description": "Record ID to update",
+        "type": "number",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+      "record_id",
+      "data",
+    ],
+    "type": "object",
+  },
+  "hutch_update_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "field": {
+        "description": "Field name to update",
+        "type": "string",
+      },
+      "hidden": {
+        "type": "boolean",
+      },
+      "options": {
+        "description": "Options for select/multiselect fields (e.g. ["todo", "in-progress", "done"])",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "position": {
+        "type": "number",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "type": {
+        "enum": [
+          "text",
+          "number",
+          "boolean",
+          "date",
+          "url",
+          "email",
+          "image_url",
+          "select",
+          "multiselect",
+          "json",
+          "file",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "slug",
+      "field",
+    ],
+    "type": "object",
+  },
+  "hutch_update_view": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "columns": {
+        "description": "Columns to display, in order (e.g. ["title", "url"])",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "config": {
+        "additionalProperties": {},
+        "description": "View-type-specific settings merged into the current ones (dateField, cardTitle, imageField, groupByField)",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "filter": {
+        "additionalProperties": {},
+        "description": "JSONB containment filter applied by the view (e.g. {"status": "active"}); replaces the current filter",
+        "propertyNames": {
+          "type": "string",
+        },
+        "type": "object",
+      },
+      "group_by": {
+        "description": "Field name to group by, e.g. "status". Kanban views only: any other type returns an error.",
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+      },
+      "name": {
+        "description": "New view name",
+        "type": "string",
+      },
+      "published": {
+        "description": "Publish this view as a public read-only page (on Hutch Cloud) showing the collection's and the view's names and descriptions, who shared it (the publisher's account name, or the organization's name), the view's columns, and the records its filter matches. Needs columns: visible fields of the collection's saved schema, including the field the layout uses. Only the collection's owner can publish. Default false.",
+        "type": "boolean",
+      },
+      "slug": {
+        "description": "Collection slug, or the collection's exact name (e.g. "tags")",
+        "type": "string",
+      },
+      "sort": {
+        "description": "Sort field, prefix with - for descending (e.g. "-created_at"); null clears it",
+        "type": [
+          "string",
+          "null",
+        ],
+      },
+      "view": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647,
+            "type": "integer",
+          },
+          {
+            "minLength": 1,
+            "type": "string",
+          },
+        ],
+        "description": "The view's id or slug, as hutch_get_collection lists them",
+      },
+    },
+    "required": [
+      "slug",
+      "view",
+    ],
+    "type": "object",
+  },
+}
+`;
