@@ -428,6 +428,25 @@ describe.skipIf(!TEST_DB_URL)("background index builds against real Postgres", (
     });
   });
 
+  // CREATE INDEX CONCURRENTLY waits for every snapshot older than the build,
+  // so while one is held the build cannot finish and its statement timeout
+  // always fires, however fast the machine. Without it a 1 ms timeout races
+  // a build of 150 rows, and fast hardware wins.
+  async function whileSnapshotHeld<T>(fn: () => Promise<T>): Promise<T> {
+    const blocker = await testPool.connect();
+    try {
+      await blocker.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+      await blocker.query("SELECT 1");
+      return await fn();
+    } finally {
+      try {
+        await blocker.query("ROLLBACK");
+      } finally {
+        blocker.release();
+      }
+    }
+  }
+
   describe("failures", () => {
     it("an older open transaction makes the build wait for it, not fail, even past the lock timeout", async () => {
       const slug = await store("waits", makeDocs(0, 150));
@@ -464,16 +483,7 @@ describe.skipIf(!TEST_DB_URL)("background index builds against real Postgres", (
       // creates the index, then waits for it and gives up on the build's
       // statement timeout, leaving the index INVALID. DROP INDEX
       // CONCURRENTLY does not wait for it (it holds no lock on the table).
-      const blocker = await testPool.connect();
-      let report;
-      try {
-        await blocker.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
-        await blocker.query("SELECT 1");
-        report = await builder.buildPendingIndexes({ collectionId: id });
-      } finally {
-        await blocker.query("ROLLBACK");
-        blocker.release();
-      }
+      const report = await whileSnapshotHeld(() => builder.buildPendingIndexes({ collectionId: id }));
       delete process.env.HUTCH_INDEX_BUILD_TIMEOUT_MS;
       expect(report.failed).toBe(8);
       const reg = await registry(slug);
@@ -500,10 +510,10 @@ describe.skipIf(!TEST_DB_URL)("background index builds against real Postgres", (
       const slug = await store("slow", makeDocs(0, 150));
       const id = (await collectionRow(slug)).id;
       process.env.HUTCH_INDEX_BUILD_TIMEOUT_MS = "1";
-      await builder.buildPendingIndexes({ collectionId: id });
+      await whileSnapshotHeld(() => builder.buildPendingIndexes({ collectionId: id }));
       const first = (await registry(slug)).projections[0].build!;
       expect(first).toMatchObject({ state: "failed", attempts: 1, error: "the build ran past its 1ms limit (HUTCH_INDEX_BUILD_TIMEOUT_MS)" });
-      await builder.buildPendingIndexes({ collectionId: id, retryFailed: true });
+      await whileSnapshotHeld(() => builder.buildPendingIndexes({ collectionId: id, retryFailed: true }));
       const second = (await registry(slug)).projections[0].build!;
       expect(second.attempts).toBe(2);
       expect(Date.parse(second.retry_after!) - Date.parse(second.at)).toBe(4 * builder.RETRY_BASE_MS);
@@ -595,7 +605,7 @@ describe.skipIf(!TEST_DB_URL)("background index builds against real Postgres", (
       }
       // A build that starts records its attempt before it runs; success clears it.
       process.env.HUTCH_INDEX_BUILD_TIMEOUT_MS = "1";
-      await builder.buildPendingIndexes({ collectionId: id, retryFailed: true });
+      await whileSnapshotHeld(() => builder.buildPendingIndexes({ collectionId: id, retryFailed: true }));
       expect((await registry(slug)).projections[0].build).toMatchObject({ state: "failed", attempts: 3 });
       delete process.env.HUTCH_INDEX_BUILD_TIMEOUT_MS;
       await builder.buildPendingIndexes({ collectionId: id, retryFailed: true });
@@ -621,20 +631,14 @@ describe.skipIf(!TEST_DB_URL)("background index builds against real Postgres", (
       // An older open snapshot makes CREATE INDEX CONCURRENTLY wait (up to
       // HUTCH_INDEX_BUILD_WAIT_MS, 60 s, under a 10 min build timeout): only
       // the budget can stop it this soon.
-      const blocker = await testPool.connect();
+      const { withIndexBuildQueue, queueIndexBuild } = await import("./build-queue");
       const started = Date.now();
-      try {
-        await blocker.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
-        await blocker.query("SELECT 1");
-        const { withIndexBuildQueue, queueIndexBuild } = await import("./build-queue");
-        await withIndexBuildQueue((drain) => {
+      await whileSnapshotHeld(() =>
+        withIndexBuildQueue((drain) => {
           queueIndexBuild(id);
           return drain;
-        })();
-      } finally {
-        await blocker.query("ROLLBACK");
-        blocker.release();
-      }
+        })(),
+      );
       const elapsed = Date.now() - started;
       expect(elapsed).toBeLessThan(5000);
       const builds = (await registry(slug)).projections.map((p) => p.build!);
