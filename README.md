@@ -14,6 +14,8 @@ A structured workspace that Claude Code, Codex, Cursor, Hermes, Claw, Grokbot, a
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ExpeditedProjects/hutchdb" alt="License" /></a>
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-expeditedprojects-hutchdb-86e5edb1/badge.svg)](https://www.tensorblock.co/mcp/servers/github-expeditedprojects-hutchdb-86e5edb1)
+
 ---
 
 ## What is HutchDB?
