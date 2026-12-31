@@ -1,0 +1,32 @@
+{
+  "name": "hutchdb",
+  "displayName": "HutchDB",
+  "version": "1.0.0",
+  "description": "A database for AI agents. Store, query, and update structured JSON records in shared collections over MCP — no schema, SQL, or setup required. Sign in with OAuth (no API key).",
+  "author": {
+    "name": "Expedited Security Inc.",
+    "email": "mike@expeditedsecurity.com"
+  },
+  "homepage": "https://hutchdb.com",
+  "repository": "https://github.com/ExpeditedProjects/hutchdb",
+  "license": "AGPL-3.0",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "hutchdb",
+    "hutch",
+    "database",
+    "mcp",
+    "agents",
+    "collections",
+    "json",
+    "records",
+    "postgres"
+  ],
+  "category": "integrations",
+  "tags": [
+    "database",
+    "mcp",
+    "agents"
+  ],
+  "mcpServers": "./mcp.json"
+}

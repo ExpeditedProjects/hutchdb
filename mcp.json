@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hutch": {
+      "type": "http",
+      "url": "https://app.hutchdb.com/api/mcp"
+    }
+  }
+}
